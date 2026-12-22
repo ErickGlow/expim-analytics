@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EXPIM · Управленческая аналитика</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <div class="brand"><span class="logo">E</span><div><b>EXPIM</b><small>Управленческая аналитика · Ozon + Wildberries</small></div></div>
+      <div class="actions">
+        <button class="btn" data-open="receipt">+ Поступление</button>
+        <button class="btn" data-open="sale">+ Продажа</button>
+        <button class="btn ghost" id="reimport" title="Повторно получить те же операции из имитации API">⟳ Загрузить из API</button>
+        <button class="btn ghost" id="reset">Сбросить данные</button>
+      </div>
+    </div>
+    <div class="wrap filters">
+      <label>Период
+        <select id="preset">
+          <option value="all">Весь период</option>
+          <option value="month">Текущий месяц данных</option>
+          <option value="week">Последние 7 дней данных</option>
+          <option value="custom">Свой период</option>
+        </select>
+      </label>
+      <label>с <input type="date" id="from"></label>
+      <label>по <input type="date" id="to"></label>
+      <label>Площадка <select id="mp"></select></label>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="summary" id="summary"></section>
+    <section class="kpis" id="kpis"></section>
+
+    <section class="grid2">
+      <div class="card"><h2>Прибыль по товарам</h2><div id="byProduct"></div></div>
+      <div class="card"><h2>По маркетплейсам</h2><div id="byMp"></div></div>
+    </section>
+
+    <section class="grid2">
+      <div class="card"><h2>Где расходы</h2><div id="expenses"></div></div>
+      <div class="card"><h2>Деньги в товарных остатках</h2><div id="stock"></div></div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" id="tabs">
+        <button data-tab="sales" class="on">Продажи</button>
+        <button data-tab="receipts">Поступления</button>
+        <button data-tab="exp">Расходы</button>
+        <button data-tab="imports">Загрузки из API</button>
+        <button data-tab="sql">SQL отчёта</button>
+      </div>
+      <div id="tabBody"></div>
+    </section>
+    <p class="foot">Данные хранятся в SQLite прямо в браузере (sql.js). Себестоимость — FIFO, пересчитывается при любом изменении, в том числе задним числом. Нажмите на любой показатель, чтобы увидеть, из каких операций он сложился.</p>
+  </main>
+
+  <dialog id="drill"><form method="dialog" class="dlg"><div class="dlg-head"><h3 id="drillTitle"></h3><button class="x">✕</button></div><div id="drillBody"></div></form></dialog>
+
+  <dialog id="formReceipt"><form class="dlg" id="fReceipt">
+    <div class="dlg-head"><h3>Новое поступление</h3><button type="button" class="x" data-close>✕</button></div>
+    <div class="fields">
+      <label>Дата<input type="date" name="date" required></label>
+      <label>Товар<select name="product_id" class="products"></select></label>
+      <label>Количество<input type="number" name="qty" min="1" step="1" value="1" required></label>
+      <label>Цена закупки, ₽<input type="number" name="unit_cost_rub" min="0" step="0.01" required></label>
+    </div>
+    <p class="err" hidden></p>
+    <div class="dlg-foot"><button class="btn">Добавить и пересчитать</button></div>
+  </form></dialog>
+
+  <dialog id="formSale"><form class="dlg" id="fSale">
+    <div class="dlg-head"><h3>Новая продажа</h3><button type="button" class="x" data-close>✕</button></div>
+    <div class="fields">
+      <label>Дата<input type="date" name="date" required></label>
+      <label>Площадка<select name="marketplace_id" class="mps"></select></label>
+      <label>Товар<select name="product_id" class="products"></select></label>
+      <label>Количество<input type="number" name="qty" min="1" step="1" value="1" required></label>
+      <label>Цена за единицу, ₽<input type="number" name="unit_price_rub" min="0" step="0.01" required></label>
+      <label>Комиссия, ₽<input type="number" name="commission_rub" min="0" step="0.01" value="0"></label>
+      <label>Логистика, ₽<input type="number" name="logistics_rub" min="0" step="0.01" value="0"></label>
+      <label>Реклама, ₽<input type="number" name="ads_rub" min="0" step="0.01" value="0"></label>
+    </div>
+    <p class="err" hidden></p>
+    <div class="dlg-foot"><button class="btn">Добавить и пересчитать</button></div>
+  </form></dialog>
+
+  <div id="toast" hidden></div>
+  <script src="vendor/sql-wasm.js"></script>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
